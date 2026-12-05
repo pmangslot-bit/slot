@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>바비슬롯 - 바비 슈가 캔디 슬롯</title>
+<style>
+:root{--cell:min(15.6vw,calc((100dvh - 300px)/5),104px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Trebuchet MS","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#fff}
+body{background:radial-gradient(ellipse at 15% 8%,#ff7ac8 0,transparent 45%),radial-gradient(ellipse at 88% 85%,#33c9ff 0,transparent 45%),linear-gradient(160deg,#4b1d9e,#a02bd1 55%,#ff5fa8);background-size:140% 140%;animation:bg 14s ease-in-out infinite alternate;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+@keyframes bg{to{background-position:100% 100%}}
+.top,.bottom{width:min(100%,720px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:clamp(20px,5vw,34px);line-height:1;background:linear-gradient(90deg,#fff6a8,#ff9de0,#8fe3ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #ff4fa3)}
+.logo small{display:block;font-size:.4em;letter-spacing:.2em;color:#fff;-webkit-text-fill-color:#ffe9fb}
+.pill{background:rgba(40,0,90,.55);border:2px solid rgba(255,255,255,.35);border-radius:16px;padding:4px 12px;text-align:center;box-shadow:0 0 14px rgba(255,79,163,.5) inset}
+.pill b{display:block;font-size:clamp(16px,4.4vw,24px);color:#ffe27a;text-shadow:0 0 8px #ff9a3a}
+.pill span{font-size:11px;opacity:.85}
+.icons{display:flex;gap:6px}
+.ib{width:40px;height:40px;border-radius:50%;border:0;font-size:18px;cursor:pointer;color:#fff;background:linear-gradient(#ff7ac8,#c0208f);box-shadow:0 4px 0 #7a0f5c,0 0 12px #ff4fa3}
+.ib:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #7a0f5c}
+.frame{position:relative;padding:10px;border-radius:24px;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.07));border:3px solid #ff9de0;box-shadow:0 0 28px #ff4fa3,0 0 60px rgba(51,201,255,.6),inset 0 0 22px rgba(255,255,255,.25)}
+#board{position:relative;width:calc(var(--cell)*5);height:calc(var(--cell)*5)}
+.cell{position:absolute;width:var(--cell);height:var(--cell);padding:5%}
+.cell::before{content:"";position:absolute;inset:3%;border-radius:22%;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.sym{position:relative;width:100%;height:100%;filter:drop-shadow(0 4px 3px rgba(60,0,80,.45))}
+.sym svg{width:100%;height:100%;display:block}
+.cell.spin .sym{filter:blur(1.5px) brightness(1.2)}
+.cell.win::before{background:rgba(255,230,120,.55);box-shadow:0 0 18px 4px #ffd23a}
+.cell.win .sym{animation:win .6s ease-in-out 2}
+.cell.pop .sym{animation:pop .3s forwards}
+.drop{animation:drop var(--t,.4s) cubic-bezier(.3,.7,.4,1) both}
+@keyframes drop{0%{transform:translateY(calc(var(--fall)*var(--cell)*-1));opacity:.3}70%{transform:translateY(5%);opacity:1}100%{transform:none}}
+@keyframes win{50%{transform:scale(1.25);filter:brightness(1.6) drop-shadow(0 0 12px #fff)}}
+@keyframes pop{to{transform:scale(0) rotate(90deg);opacity:0}}
+.mb{display:none;position:absolute;right:4%;bottom:4%;z-index:2;font-weight:900;font-size:calc(var(--cell)*.22);background:#ffd23a;color:#7a1a6a;border-radius:8px;padding:0 5px;box-shadow:0 0 8px #fff}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translate(-6px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(4px,3px)}}
+#pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);font-weight:900;font-size:clamp(26px,8vw,52px);color:#fff6a8;text-shadow:0 0 12px #ff4fa3,0 3px 0 #7a0f5c;pointer-events:none;z-index:5;white-space:pre;text-align:center}
+#pop.show{animation:pp 1s ease-out forwards}
+@keyframes pp{0%{transform:translate(-50%,-50%) scale(0)}25%{transform:translate(-50%,-50%) scale(1.15)}80%{transform:translate(-50%,-70%) scale(1);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+#pop.big{font-size:clamp(34px,11vw,76px)}
+#pop.big.show{animation:pb 2.4s ease-out forwards}
+@keyframes pb{0%{transform:translate(-50%,-50%) scale(0) rotate(-8deg)}15%{transform:translate(-50%,-50%) scale(1.2) rotate(3deg)}85%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{opacity:0}}
+.btn{border:0;cursor:pointer;color:#fff;font-weight:900;border-radius:18px;padding:10px 14px;font-size:15px;background:linear-gradient(#5fd8ff,#1b8fd6);box-shadow:0 5px 0 #0c5a92,0 0 14px #33c9ff;touch-action:manipulation}
+.btn.on{background:linear-gradient(#ffd23a,#ff8a1f);box-shadow:0 5px 0 #a24a00,0 0 16px #ffa23a}
+.btn[disabled]{filter:grayscale(.7);opacity:.7}
+#spin{width:clamp(72px,20vw,92px);height:clamp(72px,20vw,92px);border-radius:50%;font-size:18px;background:linear-gradient(#ff8ad0,#e0268f);box-shadow:0 6px 0 #8c0f5a,0 0 22px #ff4fa3}
+.bet{display:flex;align-items:center;gap:6px}
+.bet .btn{padding:8px 12px;font-size:18px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+#modal{display:none;position:fixed;inset:0;background:rgba(20,0,40,.75);z-index:30;align-items:center;justify-content:center}
+#modal.open{display:flex}
+.box{width:min(92vw,470px);max-height:82vh;overflow:auto;background:linear-gradient(#5a22b8,#3a1280);border:3px solid #ff9de0;border-radius:22px;padding:18px;box-shadow:0 0 30px #ff4fa3;font-size:14px;line-height:1.5}
+.box h2{margin:0 0 8px;color:#ffe27a}
+.box table{width:100%;border-collapse:collapse}
+.box td,.box th{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.15);text-align:right}
+.box td:first-child,.box th:first-child{text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#ffd23a;color:#6a1658;font-weight:900;padding:6px 16px;border-radius:14px;opacity:0;transition:opacity .3s;z-index:40;pointer-events:none}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){body{animation:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">바비의 슈가러쉬 SLOT<small>SWEET SUGAR BURST</small></div>
+  <div class="pill"><b id="credit">0</b><span>CREDIT</span></div>
+  <div class="icons">
+    <button class="ib" id="bSound" title="사운드">🔊</button>
+    <button class="ib" id="bRules" title="규칙">📖</button>
+    <button class="ib" id="bStats" title="통계/기록">📊</button>
+    <button class="ib" id="bSet" title="설정">⚙️</button>
+  </div>
+</div>
+
+<div class="frame" id="frame"><div id="board"></div><div id="pop"></div></div>
+
+<div class="bottom">
+  <div class="pill"><b id="win">0</b><span>WIN</span></div>
+  <div class="bet"><button class="btn" id="bMinus">−</button><div class="pill"><b id="bet">0</b><span>BET</span></div><button class="btn" id="bPlus">+</button></div>
+  <div class="row" style="margin:0;align-items:center">
+    <button class="btn" id="bAuto">AUTO</button>
+    <button class="btn" id="bSpeed">보통</button>
+    <button class="btn" id="spin">SPIN</button>
+  </div>
+  <div style="width:100%;text-align:center;font-size:11px;opacity:.85">최대 당첨금 <span id="maxwin"></span> · 가상 크레딧 시뮬레이터 (실제 금전 없음) · SPACE로 스핀</div>
+</div>
+
+<canvas id="fx"></canvas>
+<div id="modal"><div class="box" id="box"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= 설정 상수 (여기만 바꾸면 게임 밸런스 조정) ================= */
+const CFG = {
+  ROWS: 5, COLS: 5, MIN_CLUSTER: 5,
+  JACKPOT_CHANCE: 0.15,      // 스핀 1회당 최대 당첨(맥스 잭팟) 확률 = 15%
+  MAX_WIN_MULT: 5000,        // 최대 당첨금 = 베팅액 x 5000 (당첨금 상한)
+  START_CREDIT: 10000,
+  BETS: [10, 20, 50, 100, 200, 500, 1000],
+  MAX_MULT: 128,             // 위치 배수 최대치
+  SAVE_KEY: 'candyCascade.v1'
+};
+/* 심볼 정의: w=등장 가중치, pay=[5~7개, 8~11개, 12~17개, 18개+ 일 때 베팅 대비 배율] */
+const SYMS = [
+  {id:'lollipop',   name:'막대사탕', w:6,  pay:[2,5,20,80]},
+  {id:'jelly',      name:'젤리',     w:8,  pay:[1,3,12,40]},
+  {id:'candy',      name:'사탕',     w:9,  pay:[.8,2,8,25]},
+  {id:'watermelon', name:'수박',     w:11, pay:[.5,1.5,5,15]},
+  {id:'orange',     name:'오렌지',   w:12, pay:[.4,1,3,10]},
+  {id:'lemon',      name:'레몬',     w:13, pay:[.3,.8,2.5,8]},
+  {id:'grape',      name:'포도',     w:14, pay:[.25,.6,2,6]},
+  {id:'strawberry', name:'딸기',     w:14, pay:[.2,.5,1.5,5]},
+  {id:'bonus',      name:'보너스',   w:1.5,pay:null},
+  {id:'wild',       name:'와일드',   w:2,  pay:null}
+];
+const ORDER = SYMS.filter(s => s.pay).map(s => s.id);   // 높은 가치 → 낮은 가치
+const TOTAL_W = SYMS.reduce((a, s) => a + s.w, 0);
+const SPEEDS = [1, 1.8, 3.2], SPEED_NAMES = ['보통', '빠름', '터보'];
+
+/* ================= 순수 로직 (UI와 완전 분리) ================= */
+const rand = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
+function pickSymbol() { let t = rand() * TOTAL_W; for (const s of SYMS) { if ((t -= s.w) < 0) return s.id; } return SYMS[0].id; }
+const makeGrid = fn => Array.from({length: CFG.ROWS}, (_, r) => Array.from({length: CFG.COLS}, (_, c) => fn(r, c)));
+const cloneGrid = g => g.map(r => r.slice());
+const NB = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];   // 가로/세로/대각선 인접
+
+/* 연결 그룹 탐색: 같은 심볼 + 와일드(대체), 5개 이상 */
+function findClusters(grid) {
+  const used = new Set(), out = [];
+  for (const id of ORDER) {
+    const seen = new Set();
+    for (let r = 0; r < CFG.ROWS; r++) for (let c = 0; c < CFG.COLS; c++) {
+      const k = r * CFG.COLS + c;
+      if (grid[r][c] !== id || used.has(k) || seen.has(k)) continue;
+      const comp = [], q = [k]; seen.add(k);
+      while (q.length) {
+        const cur = q.pop(); comp.push(cur);
+        const cr = Math.floor(cur / CFG.COLS), cc = cur % CFG.COLS;
+        for (const [dr, dc] of NB) {
+          const nr = cr + dr, nc = cc + dc;
+          if (nr < 0 || nc < 0 || nr >= CFG.ROWS || nc >= CFG.COLS) continue;
+          const nk = nr * CFG.COLS + nc;
+          if (seen.has(nk) || used.has(nk)) continue;
+          const v = grid[nr][nc];
+          if (v === id || v === 'wild') { seen.add(nk); q.push(nk); }
+        }
+      }
+      if (comp.length >= CFG.MIN_CLUSTER) { comp.forEach(x => used.add(x)); out.push({sym: id, cells: comp}); }
+    }
+  }
+  return out;
+}
+const payTier = n => n >= 18 ? 3 : n >= 12 ? 2 : n >= 8 ? 1 : 0;
+const payMult = (sym, n) => SYMS.find(s => s.id === sym).pay[payTier(n)];
+
+/* 한 단계 당첨 계산: 그룹 당첨 x 위치 배수합 + 보너스 스캐터 */
+function evaluate(grid, mults, bet) {
+  const clusters = findClusters(grid).map(c => {
+    const m = c.cells.reduce((a, k) => a + (mults[Math.floor(k / CFG.COLS)][k % CFG.COLS] || 0), 0) || 1;
+    return {sym: c.sym, cells: c.cells, mult: m, win: Math.round(payMult(c.sym, c.cells.length) * bet * m)};
+  });
+  const bc = [];
+  grid.forEach((row, r) => row.forEach((v, c) => { if (v === 'bonus') bc.push(r * CFG.COLS + c); }));
+  const scatter = bc.length >= 3 ? {cells: bc, win: bet * (bc.length >= 5 ? 50 : bc.length === 4 ? 15 : 5)} : null;
+  const total = clusters.reduce((a, c) => a + c.win, 0) + (scatter ? scatter.win : 0);
+  return {clusters, scatter, total};
+}
+/* 당첨 위치 배수 갱신: 처음 당첨 → x2, 이후 당첨마다 2배 (최대 128) */
+function applyMults(mults, clusters) {
+  const m = cloneGrid(mults);
+  clusters.forEach(c => c.cells.forEach(k => {
+    const r = Math.floor(k / CFG.COLS), cc = k % CFG.COLS;
+    m[r][cc] = m[r][cc] ? Math.min(m[r][cc] * 2, CFG.MAX_MULT) : 2;
+  }));
+  return m;
+}
+/* 중력: 제거된 칸 위의 심볼이 떨어지고 위에서 새 심볼 보충 */
+function cascadeDrop(grid, removed) {
+  const g = makeGrid(() => null), fall = makeGrid(() => 0);
+  for (let c = 0; c < CFG.COLS; c++) {
+    const keep = [];
+    for (let r = CFG.ROWS - 1; r >= 0; r--) if (!removed.has(r * CFG.COLS + c)) keep.push({v: grid[r][c], r});
+    const missing = CFG.ROWS - keep.length;
+    for (let i = 0; i < CFG.ROWS; i++) {
+      const r = CFG.ROWS - 1 - i;
+      if (i < keep.length) { g[r][c] = keep[i].v; fall[r][c] = r - keep[i].r; }
+      else { g[r][c] = pickSymbol(); fall[r][c] = missing; }
+    }
+  }
+  return {grid: g, fall};
+}
+/* 스핀 1회 전체 결과 (애니메이션과 무관하게 즉시 확정) */
+function resolveSpin(bet) {
+  const jackpot = rand() < CFG.JACKPOT_CHANCE;           // 15% 확률로 맥스 잭팟
+  let grid = jackpot ? makeGrid(() => 'lollipop') : makeGrid(pickSymbol);
+  let mults = makeGrid(() => 0), total = 0;
+  const cap = bet * CFG.MAX_WIN_MULT, steps = [], initial = cloneGrid(grid);
+  for (let i = 0; i < 30; i++) {
+    const ev = evaluate(grid, mults, bet);
+    if (!ev.clusters.length && !ev.scatter) break;
+    const stepWin = Math.min(ev.total, cap - total);
+    total += stepWin;
+    const removed = new Set();
+    ev.clusters.forEach(c => c.cells.forEach(x => removed.add(x)));
+    if (ev.scatter) ev.scatter.cells.forEach(x => removed.add(x));
+    const multsAfter = applyMults(mults, ev.clusters), d = cascadeDrop(grid, removed);
+    steps.push({ev, stepWin, removed: [...removed], multsAfter, after: d.grid, fall: d.fall});
+    grid = d.grid; mults = multsAfter;
+    if (total >= cap) break;
+  }
+  if (jackpot) total = cap;
+  return {bet, jackpot, initial, steps, total: Math.min(total, cap)};
+}
+
+/* ================= 상태 / 저장 ================= */
+const DEF = {credits: CFG.START_CREDIT, bet: 2, sound: true, spd: 0,
+  stats: {spins: 0, wins: 0, wagered: 0, won: 0, best: 0, jackpots: 0}, history: []};
+let S;
+try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(CFG.SAVE_KEY) || '{}')); S.stats = Object.assign({}, DEF.stats, S.stats); }
+catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
+if (!Array.isArray(S.history)) S.history = [];
+const save = () => { try { localStorage.setItem(CFG.SAVE_KEY, JSON.stringify(S)); } catch (e) {} };
+let busy = false, auto = false, shownCredit = S.credits;
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const bet = () => CFG.BETS[S.bet];
+const sleep = ms => new Promise(r => setTimeout(r, ms / SPEEDS[S.spd]));
+
+/* ================= 사운드 (Web Audio) ================= */
+let AC = null;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, d = .12, type = 'sine', v = .15, slide = 0, t0 = 0) {
+  if (!S.sound) return; const a = audio(); if (!a) return;
+  const t = a.currentTime + t0, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d);
+}
+const SFX = {
+  click: () => tone(520, .07, 'square', .06),
+  tick: () => tone(300 + rand() * 100, .04, 'triangle', .04),
+  stop: () => tone(180, .12, 'sine', .18, -80),
+  win: n => [0, 1, 2].forEach(i => tone(440 * Math.pow(1.122, n * 2 + i * 2), .16, 'triangle', .14, 0, i * .07)),
+  big: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .28, 'triangle', .18, 0, i * .09))
+};
+
+/* ================= 심볼 그래픽 (SVG) ================= */
+const GR = (id, a, b) => `<radialGradient id="${id}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+const GLOSS = '<ellipse cx="36" cy="28" rx="14" ry="7" fill="#fff" opacity=".55" transform="rotate(-30 36 28)"/>';
+const wrap = s => `<svg viewBox="0 0 100 100">${s}</svg>`;
+const SVG = {
+  strawberry: wrap(`<defs>${GR('gs','#ff8aa0','#d3103a')}</defs><path d="M50 92C22 76 14 50 20 38c8-12 52-12 60 0 6 12-2 38-30 54z" fill="url(#gs)"/><g fill="#ffe27a"><circle cx="38" cy="50" r="2.5"/><circle cx="58" cy="48" r="2.5"/><circle cx="48" cy="62" r="2.5"/><circle cx="64" cy="62" r="2.5"/><circle cx="34" cy="64" r="2.5"/><circle cx="50" cy="78" r="2.5"/></g><path d="M28 36c8-12 14-4 22-10 8 6 14-2 22 10-10 8-34 8-44 0z" fill="#3cc653"/>${GLOSS}`),
+  grape: wrap(`<defs>${GR('gg','#c9a0ff','#5a1fb0')}</defs><g fill="url(#gg)"><circle cx="34" cy="44" r="14"/><circle cx="66" cy="44" r="14"/><circle cx="50" cy="48" r="14"/><circle cx="42" cy="66" r="14"/><circle cx="58" cy="66" r="14"/><circle cx="50" cy="82" r="12"/></g><path d="M50 30c0-10 8-16 18-14-2 10-8 16-18 14z" fill="#3cc653"/><rect x="48" y="22" width="4" height="12" fill="#7a4a1a"/>${GLOSS}`),
+  lemon: wrap(`<defs>${GR('gl','#fff59a','#e8b800')}</defs><path d="M8 50C16 24 84 22 94 50 84 78 16 76 8 50z" fill="url(#gl)" stroke="#f0c800" stroke-width="2"/><path d="M8 50l-4-4M94 50l4-4" stroke="#e8b800" stroke-width="5" stroke-linecap="round"/>${GLOSS}`),
+  orange: wrap(`<defs>${GR('go','#ffc46a','#e8620a')}</defs><circle cx="50" cy="54" r="38" fill="url(#go)"/><g stroke="#fff" stroke-opacity=".5" stroke-width="2"><path d="M50 22v64M22 54h56M30 34l40 40M70 34L30 74"/></g><path d="M50 18c4-10 14-12 22-8-2 10-12 14-22 8z" fill="#3cc653"/>${GLOSS}`),
+  watermelon: wrap(`<defs>${GR('gw','#ff7a8a','#d61f3c')}</defs><path d="M8 30A42 42 0 0 0 92 30z" fill="#2fa84f"/><path d="M15 30A35 35 0 0 0 85 30z" fill="#e8f7c0"/><path d="M19 30A31 31 0 0 0 81 30z" fill="url(#gw)"/><g fill="#2a0a14"><ellipse cx="34" cy="42" rx="2.5" ry="4"/><ellipse cx="50" cy="52" rx="2.5" ry="4"/><ellipse cx="66" cy="42" rx="2.5" ry="4"/></g><ellipse cx="36" cy="38" rx="10" ry="4" fill="#fff" opacity=".4"/>`),
+  candy: wrap(`<defs>${GR('gc','#ffb0e0','#e0268f')}</defs><path d="M6 30l24 20-24 20zM94 30L70 50l24 20z" fill="#ff9ad5"/><circle cx="50" cy="50" r="28" fill="url(#gc)"/><path d="M34 70L66 30M42 76L74 36M26 64L58 24" stroke="#fff" stroke-opacity=".7" stroke-width="5"/>${GLOSS}`),
+  jelly: wrap(`<defs>${GR('gj','#a8f0ff','#1f8ee8')}</defs><rect x="14" y="20" width="72" height="68" rx="28" fill="url(#gj)" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><rect x="26" y="30" width="22" height="10" rx="5" fill="#fff" opacity=".6"/><circle cx="64" cy="70" r="6" fill="#fff" opacity=".3"/>`),
+  lollipop: wrap(`<defs>${GR('gp','#ffd0f0','#d42a9a')}</defs><rect x="46" y="62" width="8" height="34" rx="4" fill="#fff"/><circle cx="50" cy="40" r="34" fill="url(#gp)"/><path d="M50 40a4 4 0 0 1 8 0 10 10 0 0 1-20 0 17 17 0 0 1 34 0 24 24 0 0 1-48 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`),
+  bonus: wrap(`<defs>${GR('gb','#fff7a0','#ff9a00')}</defs><polygon points="50,6 62,36 94,38 69,58 78,90 50,72 22,90 31,58 6,38 38,36" fill="url(#gb)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><text x="50" y="58" text-anchor="middle" font-size="15" font-weight="900" fill="#8a2a00" font-family="Trebuchet MS,sans-serif">BONUS</text>`),
+  wild: wrap(`<defs><linearGradient id="gwd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".35" stop-color="#ffd23a"/><stop offset=".65" stop-color="#33e0a0"/><stop offset="1" stop-color="#4f7bff"/></linearGradient></defs><circle cx="50" cy="50" r="40" fill="url(#gwd)" stroke="#fff" stroke-width="4"/><text x="50" y="58" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" stroke="#5a1fb0" stroke-width="2" paint-order="stroke" font-family="Trebuchet MS,sans-serif">WILD</text>`)
+};
+
+/* ================= 보드 렌더링 ================= */
+const board = $('board'), cells = [];
+for (let r = 0; r < CFG.ROWS; r++) { cells.push([]); for (let c = 0; c < CFG.COLS; c++) {
+  const e = document.createElement('div');
+  e.className = 'cell'; e.style.left = `calc(var(--cell)*${c})`; e.style.top = `calc(var(--cell)*${r})`;
+  e.innerHTML = '<div class="sym"></div><div class="mb"></div>';
+  board.appendChild(e); cells[r].push(e);
+} }
+function setCell(r, c, id, fall = 0) {
+  const e = cells[r][c], s = e.firstChild;
+  e.classList.remove('win', 'pop'); s.innerHTML = SVG[id]; s.className = 'sym';
+  if (fall) { s.style.setProperty('--fall', fall); s.style.setProperty('--t', (0.3 + fall * 0.05) / SPEEDS[S.spd] + 's'); void s.offsetWidth; s.classList.add('drop'); }
+}
+function drawGrid(g, fall) { for (let r = 0; r < CFG.ROWS; r++) for (let c = 0; c < CFG.COLS; c++) setCell(r, c, g[r][c], fall ? fall[r][c] : 0); }
+function showMults(m) {
+  for (let r = 0; r < CFG.ROWS; r++) for (let c = 0; c < CFG.COLS; c++) {
+    const b = cells[r][c].lastChild; b.style.display = m[r][c] ? 'block' : 'none'; b.textContent = m[r][c] ? 'x' + m[r][c] : '';
+  }
+}
+function updateUI() {
+  $('credit').textContent = fmt(shownCredit); $('bet').textContent = fmt(bet());
+  $('maxwin').textContent = fmt(bet() * CFG.MAX_WIN_MULT); $('bSound').textContent = S.sound ? '🔊' : '🔇';
+  $('bSpeed').textContent = SPEED_NAMES[S.spd]; $('bAuto').classList.toggle('on', auto); $('bAuto').textContent = auto ? 'AUTO ON' : 'AUTO';
+  ['bMinus', 'bPlus'].forEach(i => $(i).disabled = busy);
+}
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 1600); }
+function popup(t, big) {
+  const p = $('pop'); p.className = ''; p.textContent = t; void p.offsetWidth; p.className = (big ? 'big ' : '') + 'show';
+}
+function countUp(el, from, to, ms) {
+  return new Promise(res => { const t0 = performance.now();
+    (function f(t) { const p = Math.min(1, (t - t0) / ms); el.textContent = fmt(from + (to - from) * p); p < 1 ? requestAnimationFrame(f) : res(); })(t0); });
+}
+
+/* ================= 파티클 ================= */
+const cv = $('fx'), cx = cv.getContext('2d'); let P = [], raf = 0;
+const resize = () => { cv.width = innerWidth; cv.height = innerHeight; };
+addEventListener('resize', resize); resize();
+function burst(x, y, n, pow = 1) {
+  const cols = ['#ff4fa3', '#ffd23a', '#33c9ff', '#fff', '#9b6bff', '#ff9a3a'];
+  n = Math.min(n, innerWidth < 600 ? 40 : 90);
+  for (let i = 0; i < n; i++) P.push({x, y, vx: (rand() - .5) * 10 * pow, vy: (rand() - .9) * 10 * pow, r: 2 + rand() * 4, l: 1, c: cols[Math.floor(rand() * cols.length)]});
+  if (!raf) raf = requestAnimationFrame(loop);
+}
+function loop() {
+  cx.clearRect(0, 0, cv.width, cv.height); P = P.filter(p => p.l > 0);
+  P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .25; p.l -= .014; cx.globalAlpha = Math.max(0, p.l); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.3); cx.fill(); });
+  raf = P.length ? requestAnimationFrame(loop) : 0; if (!raf) cx.clearRect(0, 0, cv.width, cv.height);
+}
+function burstAt(k, n, pow) { const b = cells[Math.floor(k / CFG.COLS)][k % CFG.COLS].getBoundingClientRect(); burst(b.left + b.width / 2, b.top + b.height / 2, n, pow); }
+
+/* ================= 스핀 흐름 (애니메이션) ================= */
+async function reelSpin(final) {
+  const stopped = Array(CFG.COLS).fill(false);
+  cells.forEach(row => row.forEach(e => e.classList.add('spin')));
+  const iv = setInterval(() => {
+    for (let c = 0; c < CFG.COLS; c++) if (!stopped[c]) for (let r = 0; r < CFG.ROWS; r++) setCell(r, c, pickSymbol());
+    SFX.tick();
+  }, 70);
+  for (let c = 0; c < CFG.COLS; c++) {
+    await sleep(c === 0 ? 450 : 170); stopped[c] = true;
+    for (let r = 0; r < CFG.ROWS; r++) { cells[r][c].classList.remove('spin'); setCell(r, c, final[r][c], 1); }
+    SFX.stop();
+  }
+  clearInterval(iv);
+}
+async function spin() {
+  if (busy) return;
+  if (S.credits < bet()) { toast('크레딧이 부족합니다'); stopAuto(); return; }
+  busy = true; let iv2 = null;
+  try {
+    audio(); SFX.click();
+    const b = bet(); $('win').textContent = '0'; showMults(makeGrid(() => 0));
+    S.credits -= b; shownCredit = S.credits;
+    const res = resolveSpin(b);                       // 결과는 즉시 확정 (UI와 무관)
+    S.credits += res.total;                           // 크레딧은 먼저 저장 (새로고침 대비)
+    const st = S.stats; st.spins++; st.wagered += b; st.won += res.total;
+    if (res.total > 0) st.wins++; if (res.total > st.best) st.best = res.total; if (res.jackpot) st.jackpots++;
+    S.history.unshift({t: new Date().toLocaleTimeString('ko-KR'), bet: b, win: res.total, jp: res.jackpot}); S.history.length = Math.min(S.history.length, 20);
+    save(); updateUI();
+    await reelSpin(res.initial);
+    let running = 0; const winEl = $('win'); let n = 0;
+    for (const step of res.steps) {
+      step.removed.forEach(k => cells[Math.floor(k / CFG.COLS)][k % CFG.COLS].classList.add('win'));
+      step.ev.clusters.forEach(c => c.cells.forEach(k => burstAt(k, 3, .8)));
+      SFX.win(n++); popup((step.ev.scatter ? 'BONUS! ' : '') + '+' + fmt(step.stepWin));
+      await sleep(750);
+      const from = running; running += step.stepWin;
+      await countUp(winEl, from, running, 300 / SPEEDS[S.spd]);
+      step.removed.forEach(k => { const e = cells[Math.floor(k / CFG.COLS)][k % CFG.COLS]; e.classList.remove('win'); e.classList.add('pop'); });
+      await sleep(350);
+      drawGrid(step.after, step.fall); showMults(step.multsAfter);
+      await sleep(650);
+    }
+    if (res.jackpot) {                                 // 맥스 잭팟 연출
+      SFX.big(); popup('MAX WIN!\n' + fmt(res.total), true); $('frame').classList.add('shake');
+      for (let i = 0; i < 6; i++) { burst(innerWidth * rand(), innerHeight * .5 * rand() + 60, 60, 1.6); await sleep(180); }
+      await countUp(winEl, running, res.total, 1200 / SPEEDS[S.spd]);
+      await sleep(1000); $('frame').classList.remove('shake');
+    } else if (res.total >= b * 20) {
+      SFX.big(); popup(res.total >= b * 50 ? 'MEGA WIN!' : 'BIG WIN!', true); $('frame').classList.add('shake');
+      burst(innerWidth / 2, innerHeight / 2, 90, 1.4); await sleep(1500); $('frame').classList.remove('shake');
+    }
+    winEl.textContent = fmt(res.total); shownCredit = S.credits;
+  } catch (e) { console.error(e); stopAuto(); }
+  finally { busy = false; shownCredit = S.credits; updateUI(); }
+  if (auto) setTimeout(() => { if (auto) spin(); }, 500 / SPEEDS[S.spd]);
+}
+function stopAuto() { auto = false; updateUI(); }
+
+/* ================= 모달 (규칙 / 통계 / 설정) ================= */
+function modal(html) { $('box').innerHTML = html + '<div class="row"><button class="btn" data-a="close">닫기</button></div>'; $('modal').classList.add('open'); }
+function rulesHTML() {
+  const rows = SYMS.filter(s => s.pay).map(s => `<tr><td>${s.name}</td><td>${s.pay[0]}x</td><td>${s.pay[1]}x</td><td>${s.pay[2]}x</td><td>${s.pay[3]}x</td></tr>`).join('');
+  return `<h2>게임 규칙</h2>
+  <p>5x5 격자에서 같은 심볼 <b>${CFG.MIN_CLUSTER}개 이상</b>이 가로·세로·대각선으로 이어지면 당첨입니다. 당첨 심볼은 사라지고 위에서 새 심볼이 떨어져 연속 당첨(캐스케이드)이 이어집니다.</p>
+  <p><b>와일드</b>는 모든 일반 심볼을 대신합니다. <b>보너스</b> 3/4/5개 이상이면 베팅의 5/15/50배를 지급합니다.</p>
+  <p><b>위치 배수</b>: 당첨된 칸에 x2가 표시되고, 같은 칸이 다시 당첨되면 2배씩 늘어납니다(최대 x${CFG.MAX_MULT}). 배수가 붙은 칸이 포함된 그룹은 배수의 합만큼 곱해집니다. 배수는 다음 스핀에서 초기화됩니다.</p>
+  <p>맥스 잭팟 확률: 스핀당 <b>${CFG.JACKPOT_CHANCE * 100}%</b> · 최대 당첨금: 베팅 x ${fmt(CFG.MAX_WIN_MULT)}</p>
+  <table><tr><th>심볼</th><th>5~7</th><th>8~11</th><th>12~17</th><th>18+</th></tr>${rows}</table>
+  <p style="font-size:12px;opacity:.8">※ 가상 크레딧 시뮬레이터이며 실제 현금과 무관합니다. 표의 배율은 베팅액 기준입니다.</p>`;
+}
+function statsHTML() {
+  const s = S.stats, h = S.history.map(x => `<tr><td>${x.t}</td><td>${fmt(x.bet)}</td><td>${x.jp ? '★ ' : ''}${fmt(x.win)}</td></tr>`).join('') || '<tr><td colspan="3">기록 없음</td></tr>';
+  return `<h2>통계</h2><table>
+  <tr><td>총 스핀</td><td>${fmt(s.spins)}</td></tr><tr><td>당첨 횟수</td><td>${fmt(s.wins)}</td></tr>
+  <tr><td>맥스 잭팟 횟수</td><td>${fmt(s.jackpots)} (${s.spins ? (s.jackpots / s.spins * 100).toFixed(1) : '0.0'}%)</td></tr>
+  <tr><td>총 베팅</td><td>${fmt(s.wagered)}</td></tr><tr><td>총 당첨</td><td>${fmt(s.won)}</td></tr>
+  <tr><td>최고 당첨</td><td>${fmt(s.best)}</td></tr></table>
+  <h2 style="margin-top:12px">최근 당첨 내역</h2><table><tr><th>시간</th><th>베팅</th><th>당첨</th></tr>${h}</table>`;
+}
+function settingsHTML() {
+  return `<h2>설정</h2><div class="row">
+  <button class="btn" data-a="sound">사운드 ${S.sound ? 'ON' : 'OFF'}</button>
+  <button class="btn" data-a="speed">속도: ${SPEED_NAMES[S.spd]}</button>
+  <button class="btn" data-a="full">전체 화면</button>
+  <button class="btn" data-a="reset" style="background:linear-gradient(#ff8a8a,#d42a2a)">게임 초기화</button></div>`;
+}
+$('modal').addEventListener('click', e => {
+  const a = e.target.dataset.a; if (e.target.id === 'modal' || a === 'close') { $('modal').classList.remove('open'); return; }
+  if (!a) return;
+  if (a === 'sound') { S.sound = !S.sound; save(); updateUI(); modal(settingsHTML()); }
+  if (a === 'speed') { S.spd = (S.spd + 1) % 3; save(); updateUI(); modal(settingsHTML()); }
+  if (a === 'full') toggleFull();
+  if (a === 'reset' && confirm('크레딧과 통계를 모두 초기화할까요?')) {
+    if (busy) { toast('스핀이 끝난 뒤 초기화하세요'); return; }
+    stopAuto(); S = JSON.parse(JSON.stringify(DEF)); shownCredit = S.credits; save(); $('win').textContent = '0'; showMults(makeGrid(() => 0)); updateUI(); modal(settingsHTML());
+  }
+});
+function toggleFull() {
+  try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { toast('전체 화면을 지원하지 않습니다'); }
+}
+
+/* ================= 이벤트 연결 ================= */
+function changeBet(d) { if (busy) return; S.bet = Math.max(0, Math.min(CFG.BETS.length - 1, S.bet + d)); SFX.click(); save(); updateUI(); }
+$('spin').onclick = spin;
+$('bMinus').onclick = () => changeBet(-1);
+$('bPlus').onclick = () => changeBet(1);
+$('bAuto').onclick = () => { SFX.click(); auto = !auto; updateUI(); if (auto && !busy) spin(); };
+$('bSpeed').onclick = () => { S.spd = (S.spd + 1) % 3; SFX.click(); save(); updateUI(); };
+$('bSound').onclick = () => { S.sound = !S.sound; save(); updateUI(); SFX.click(); };
+$('bRules').onclick = () => modal(rulesHTML());
+$('bStats').onclick = () => modal(statsHTML());
+$('bSet').onclick = () => modal(settingsHTML());
+addEventListener('keydown', e => {
+  if (e.code === 'Space' && !$('modal').classList.contains('open')) { e.preventDefault(); spin(); }
+});
+
+/* ================= 시작 ================= */
+if (S.credits < CFG.BETS[0]) { S.credits = CFG.START_CREDIT; shownCredit = S.credits; save(); toast('크레딧이 초기화되었습니다'); }
+drawGrid(makeGrid(pickSymbol)); showMults(makeGrid(() => 0)); updateUI();
+</script>
+</body>
+</html>
